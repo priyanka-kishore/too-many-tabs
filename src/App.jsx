@@ -6,6 +6,7 @@ import ActiveTabCard from "./components/ActiveTabCard.jsx";
 import RecentlyClosedSection from "./components/RecentlyClosedSection.jsx";
 import TabReport from "./components/TabReport.jsx";
 import LogModal from "./components/LogModal.jsx";
+import Tooltip from "./components/Tooltip.jsx";
 
 const THEME_MODES = [
   { id: "dark", label: "🌙" },
@@ -14,10 +15,33 @@ const THEME_MODES = [
 ];
 
 export default function App() {
-  const { tabs, handleSave, handleDeactivate, handleReactivate } = useTabs();
+  const { tabs, handleSave, handleDeactivate, handleReactivate, handleUpdate, handleReorder, handleDelete } = useTabs();
   const { theme: t, mode, setMode } = useTheme();
   const [view, setView] = useState("tabs");
   const [showLog, setShowLog] = useState(false);
+  const [editingTab, setEditingTab] = useState(null);
+  const [dragId, setDragId] = useState(null);
+  const [dragOverId, setDragOverId] = useState(null);
+
+  const handleModalSave = (data) => {
+    if (editingTab) {
+      handleUpdate(editingTab.id, data);
+      setEditingTab(null);
+    } else {
+      handleSave(data);
+    }
+    setShowLog(false);
+  };
+
+  const handleEdit = (tab) => {
+    setEditingTab(tab);
+    setShowLog(true);
+  };
+
+  const handleModalClose = () => {
+    setShowLog(false);
+    setEditingTab(null);
+  };
 
   const activeTabs = tabs.filter((tab) => tab.active);
   const closedTabs = tabs.filter((tab) => !tab.active).sort((a, b) => b.closedAt - a.closedAt);
@@ -27,6 +51,7 @@ export default function App() {
       <style>{`
         @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes tooltipIn { from { opacity: 0; transform: translateX(-50%) translateY(3px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
         * { box-sizing: border-box; }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: ${t.bg}; }
@@ -66,6 +91,7 @@ export default function App() {
             </div>
 
             {/* Live tab bar visual */}
+            <Tooltip content="your open tabs" position="bottom">
             <div style={{ display: "flex", gap: 3, alignItems: "flex-end", paddingBottom: 2 }}>
               {activeTabs.slice(0, 6).map((tab, i) => (
                 <div
@@ -86,6 +112,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            </Tooltip>
           </div>
 
           {/* Nav + theme toggle */}
@@ -164,13 +191,43 @@ export default function App() {
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {activeTabs.map((tab, i) => (
-                    <div key={tab.id} style={{ animation: `fadeIn 0.25s ease ${i * 0.05}s both` }}>
-                      <ActiveTabCard tab={tab} onDeactivate={handleDeactivate} />
+                    <div
+                      key={tab.id}
+                      onDragOver={(e) => { e.preventDefault(); setDragOverId(tab.id); }}
+                      onDrop={() => {
+                        if (dragId && dragOverId && dragId !== dragOverId) handleReorder(dragId, dragOverId);
+                        setDragId(null);
+                        setDragOverId(null);
+                      }}
+                      style={{
+                        animation: dragId ? "none" : `fadeIn 0.25s ease ${i * 0.05}s both`,
+                        opacity: dragId === tab.id ? 0.4 : 1,
+                        borderTop: dragOverId === tab.id && dragId !== tab.id ? `2px solid ${t.accent}` : "2px solid transparent",
+                        transition: "opacity 0.15s, border-color 0.1s",
+                      }}
+                    >
+                      <ActiveTabCard
+                        tab={tab}
+                        onDeactivate={handleDeactivate}
+                        onEdit={handleEdit}
+                        onDragStart={() => setDragId(tab.id)}
+                        onDragEnd={() => { setDragId(null); setDragOverId(null); }}
+                      />
                     </div>
                   ))}
                 </div>
               )}
-              <RecentlyClosedSection tabs={closedTabs} onReactivate={handleReactivate} />
+              <RecentlyClosedSection
+                tabs={closedTabs}
+                onReactivate={handleReactivate}
+                onDelete={handleDelete}
+                isDraggingActive={dragId !== null}
+                onDropToClose={() => {
+                  if (dragId) handleDeactivate(dragId);
+                  setDragId(null);
+                  setDragOverId(null);
+                }}
+              />
             </>
           )}
 
@@ -211,7 +268,14 @@ export default function App() {
         </button>
       </div>
 
-      {showLog && <LogModal onSave={handleSave} onClose={() => setShowLog(false)} />}
+      {showLog && (
+        <LogModal
+          onSave={handleModalSave}
+          onClose={handleModalClose}
+          initialTab={editingTab}
+          allTabs={tabs}
+        />
+      )}
     </div>
   );
 }

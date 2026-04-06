@@ -8,9 +8,9 @@ A personal mental load tracker built for a brain with inattentive ADHD. The prem
 
 ## What it does
 
-**Log a tab** — open a new tab for any thought on your mind. Pick a category, tag how it feels, rate how loud it is, and note whether you actually did anything about it.
+**Log a tab** — open a new tab for any thought on your mind. Pick a category, tag how it feels, rate how loud it is, add an optional description, and note whether you actually did anything about it. Tabs are editable after the fact.
 
-**Active tabs view** — only shows what's genuinely on your mind right now. Dismiss a tab when it's no longer occupying space. Dismissed tabs move to a collapsed "recently closed" section so they don't contaminate your active signal.
+**Active tabs view** — only shows what's genuinely on your mind right now. Drag tabs to reorder them, or drag one onto the "recently closed" divider to close it. Dismiss a tab with "✕ not anymore" when it's no longer occupying space.
 
 **Tab report** — aggregate view across all tabs (active + closed). Stats, category breakdown, and auto-generated insights in plain language.
 
@@ -20,7 +20,7 @@ A personal mental load tracker built for a brain with inattentive ADHD. The prem
 
 - **Vite + React** (no TypeScript, no UI library)
 - **localStorage** for persistence — tabs survive page refresh
-- All styling is inline; dark amber theme, mobile-first at 520px max-width
+- All styling is inline; warm dark amber and light themes, mobile-first at 520px max-width
 
 ---
 
@@ -54,7 +54,8 @@ src/
     ├── ActiveTabCard.jsx
     ├── RecentlyClosedSection.jsx
     ├── TabReport.jsx
-    └── LogModal.jsx
+    ├── LogModal.jsx
+    └── Tooltip.jsx
 ```
 
 ---

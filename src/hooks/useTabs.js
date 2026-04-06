@@ -36,5 +36,26 @@ export function useTabs() {
     );
   };
 
-  return { tabs, handleSave, handleDeactivate, handleReactivate };
+  const handleUpdate = (id, data) => {
+    setTabs((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...data } : t))
+    );
+  };
+
+  const handleDelete = (id) => {
+    setTabs((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const handleReorder = (dragId, dropId) => {
+    setTabs((prev) => {
+      const result = [...prev];
+      const dragIdx = result.findIndex((t) => t.id === dragId);
+      const [dragged] = result.splice(dragIdx, 1);
+      const dropIdx = result.findIndex((t) => t.id === dropId);
+      result.splice(dropIdx, 0, dragged);
+      return result;
+    });
+  };
+
+  return { tabs, handleSave, handleDeactivate, handleReactivate, handleUpdate, handleReorder, handleDelete };
 }

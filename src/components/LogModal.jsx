@@ -2,20 +2,31 @@ import { useState, useEffect, useRef } from "react";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { CATEGORIES, CATEGORY_COLORS, EMOTIONS, ACTION_OPTIONS } from "../constants.js";
 
-export default function LogModal({ onSave, onClose }) {
+export default function LogModal({ onSave, onClose, initialTab = null, allTabs = [] }) {
   const { theme: t } = useTheme();
-  const [thought, setThought] = useState("");
-  const [category, setCategory] = useState("");
-  const [emotion, setEmotion] = useState(null);
-  const [intensity, setIntensity] = useState(3);
-  const [actionTaken, setActionTaken] = useState("nope");
+  const [thought, setThought] = useState(initialTab?.thought ?? "");
+  const [category, setCategory] = useState(initialTab?.category ?? "");
+  const [emotion, setEmotion] = useState(
+    initialTab ? EMOTIONS.find((e) => e.label === initialTab.emotionLabel) ?? null : null
+  );
+  const [description, setDescription] = useState(initialTab?.description ?? "");
+  const [intensity, setIntensity] = useState(initialTab?.intensity ?? 3);
+  const [actionTaken, setActionTaken] = useState(initialTab?.actionTaken ?? "nope");
   const inputRef = useRef();
+  const isEditing = initialTab !== null;
 
   useEffect(() => {
     setTimeout(() => inputRef.current?.focus(), 100);
   }, []);
 
-  const canSave = thought.trim() && category && emotion;
+  const normalizedThought = thought.trim().toLowerCase();
+  const isDuplicate =
+    normalizedThought.length > 0 &&
+    allTabs.some(
+      (tab) => tab.id !== initialTab?.id && tab.thought.toLowerCase() === normalizedThought
+    );
+
+  const canSave = thought.trim() && category && emotion && !isDuplicate;
   const intensityLabels = ["", "barely there", "low hum", "definitely there", "kinda loud", "SCREAMING"];
 
   return (
@@ -55,9 +66,11 @@ export default function LogModal({ onSave, onClose }) {
           }}
         >
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: t.text }}>open a new tab</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: t.text }}>
+              {isEditing ? "edit tab" : "open a new tab"}
+            </div>
             <div style={{ fontSize: 12, color: t.textMuted, fontFamily: "monospace" }}>
-              what's your brain on right now?
+              {isEditing ? "update what's changed" : "what's your brain on right now?"}
             </div>
           </div>
           <button
@@ -87,13 +100,44 @@ export default function LogModal({ onSave, onClose }) {
               width: "100%",
               boxSizing: "border-box",
               background: t.bgCard,
-              border: `1px solid ${t.border}`,
+              border: `1px solid ${isDuplicate ? "#ef4444" : t.border}`,
               borderRadius: 10,
               padding: "12px 14px",
               color: t.text,
               fontSize: 16,
               fontFamily: "'Georgia', serif",
               outline: "none",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = isDuplicate ? "#ef4444" : t.accent)}
+            onBlur={(e) => (e.target.style.borderColor = isDuplicate ? "#ef4444" : t.border)}
+          />
+          {isDuplicate && (
+            <div style={{ fontSize: 11, color: "#ef4444", fontFamily: "monospace", marginTop: 6 }}>
+              that tab's already open
+            </div>
+          )}
+        </div>
+
+        <div style={{ marginBottom: 16 }}>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="any extra thoughts... (optional)"
+            maxLength={500}
+            rows={2}
+            style={{
+              width: "100%",
+              boxSizing: "border-box",
+              background: t.bgCard,
+              border: `1px solid ${t.border}`,
+              borderRadius: 10,
+              padding: "10px 14px",
+              color: t.text,
+              fontSize: 13,
+              fontFamily: "'Georgia', serif",
+              outline: "none",
+              resize: "vertical",
+              lineHeight: 1.5,
             }}
             onFocus={(e) => (e.target.style.borderColor = t.accent)}
             onBlur={(e) => (e.target.style.borderColor = t.border)}
@@ -252,6 +296,7 @@ export default function LogModal({ onSave, onClose }) {
             canSave &&
             onSave({
               thought: thought.trim(),
+              description: description.trim(),
               category,
               emotion: emotion?.emoji,
               emotionLabel: emotion?.label,
@@ -274,7 +319,9 @@ export default function LogModal({ onSave, onClose }) {
             transition: "all 0.2s",
           }}
         >
-          {canSave ? "📌 pin this tab" : "fill in the fields above"}
+          {canSave
+            ? isEditing ? "✏️ update tab" : "📌 pin this tab"
+            : isDuplicate ? "that tab's already open" : "fill in the fields above"}
         </button>
       </div>
     </div>
