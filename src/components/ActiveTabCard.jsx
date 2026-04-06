@@ -1,14 +1,16 @@
+import { useTheme } from "../context/ThemeContext.jsx";
 import { CATEGORY_COLORS, ACTION_OPTIONS } from "../constants.js";
 import { timeAgo } from "../utils.js";
 
 export default function ActiveTabCard({ tab, onDeactivate }) {
-  const color = CATEGORY_COLORS[tab.category] || "#6b7280";
+  const { theme: t } = useTheme();
+  const color = CATEGORY_COLORS[tab.category] || t.textMuted;
   const action = ACTION_OPTIONS.find((a) => a.value === tab.actionTaken);
 
   return (
     <div
       style={{
-        background: "#1e1a17",
+        background: t.bgCard,
         border: `1px solid ${color}44`,
         borderTop: `3px solid ${color}`,
         borderRadius: "0 0 12px 12px",
@@ -36,13 +38,13 @@ export default function ActiveTabCard({ tab, onDeactivate }) {
             >
               {tab.category}
             </span>
-            <span style={{ fontSize: 11, color: "#6b7280", fontFamily: "monospace" }}>{timeAgo(tab.timestamp)}</span>
+            <span style={{ fontSize: 11, color: t.textMuted, fontFamily: "monospace" }}>{timeAgo(tab.timestamp)}</span>
           </div>
-          <p style={{ margin: "0 0 10px", fontSize: 16, color: "#f5f0ea", fontWeight: 600, lineHeight: 1.4 }}>
+          <p style={{ margin: "0 0 10px", fontSize: 16, color: t.text, fontWeight: 600, lineHeight: 1.4 }}>
             {tab.thought}
           </p>
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 13, color: "#a09080" }}>
+            <span style={{ fontSize: 13, color: t.textSecondary }}>
               {tab.emotion} {tab.emotionLabel}
             </span>
             <div style={{ display: "flex", gap: 3 }}>
@@ -53,7 +55,7 @@ export default function ActiveTabCard({ tab, onDeactivate }) {
                     width: 8,
                     height: 8,
                     borderRadius: 2,
-                    background: i <= tab.intensity ? color : "#2d2520",
+                    background: i <= tab.intensity ? color : t.bgButton,
                   }}
                 />
               ))}
@@ -67,9 +69,9 @@ export default function ActiveTabCard({ tab, onDeactivate }) {
           onClick={() => onDeactivate(tab.id)}
           title="Not on my mind anymore"
           style={{
-            background: "#2d2520",
-            border: "1px solid #3d3028",
-            color: "#6b7280",
+            background: t.bgButton,
+            border: `1px solid ${t.border}`,
+            color: t.textMuted,
             cursor: "pointer",
             fontSize: 11,
             padding: "5px 10px",
@@ -80,12 +82,12 @@ export default function ActiveTabCard({ tab, onDeactivate }) {
             whiteSpace: "nowrap",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#3d2520";
-            e.currentTarget.style.color = "#f97316";
+            e.currentTarget.style.color = t.accentHover;
+            e.currentTarget.style.borderColor = `${t.accentHover}44`;
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "#2d2520";
-            e.currentTarget.style.color = "#6b7280";
+            e.currentTarget.style.color = t.textMuted;
+            e.currentTarget.style.borderColor = t.border;
           }}
         >
           ✕ not anymore

@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { CATEGORIES, CATEGORY_COLORS, EMOTIONS, ACTION_OPTIONS } from "../constants.js";
 
 export default function LogModal({ onSave, onClose }) {
+  const { theme: t } = useTheme();
   const [thought, setThought] = useState("");
   const [category, setCategory] = useState("");
   const [emotion, setEmotion] = useState(null);
@@ -23,7 +25,7 @@ export default function LogModal({ onSave, onClose }) {
         inset: 0,
         zIndex: 100,
         backdropFilter: "blur(6px)",
-        background: "#0f0d0a99",
+        background: `${t.bg}99`,
         display: "flex",
         alignItems: "flex-end",
         justifyContent: "center",
@@ -32,8 +34,8 @@ export default function LogModal({ onSave, onClose }) {
     >
       <div
         style={{
-          background: "#17140f",
-          border: "1px solid #2d2520",
+          background: t.bgModal,
+          border: `1px solid ${t.border}`,
           borderRadius: "20px 20px 0 0",
           padding: "28px 24px 44px",
           width: "100%",
@@ -53,17 +55,17 @@ export default function LogModal({ onSave, onClose }) {
           }}
         >
           <div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: "#f5f0ea" }}>open a new tab</div>
-            <div style={{ fontSize: 12, color: "#6b7280", fontFamily: "monospace" }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: t.text }}>open a new tab</div>
+            <div style={{ fontSize: 12, color: t.textMuted, fontFamily: "monospace" }}>
               what's your brain on right now?
             </div>
           </div>
           <button
             onClick={onClose}
             style={{
-              background: "#2d2520",
+              background: t.bgButton,
               border: "none",
-              color: "#6b7280",
+              color: t.textMuted,
               cursor: "pointer",
               padding: "6px 10px",
               borderRadius: 8,
@@ -84,17 +86,17 @@ export default function LogModal({ onSave, onClose }) {
             style={{
               width: "100%",
               boxSizing: "border-box",
-              background: "#1e1a17",
-              border: "1px solid #2d2520",
+              background: t.bgCard,
+              border: `1px solid ${t.border}`,
               borderRadius: 10,
               padding: "12px 14px",
-              color: "#f5f0ea",
+              color: t.text,
               fontSize: 16,
               fontFamily: "'Georgia', serif",
               outline: "none",
             }}
-            onFocus={(e) => (e.target.style.borderColor = "#f59e0b")}
-            onBlur={(e) => (e.target.style.borderColor = "#2d2520")}
+            onFocus={(e) => (e.target.style.borderColor = t.accent)}
+            onBlur={(e) => (e.target.style.borderColor = t.border)}
           />
         </div>
 
@@ -102,7 +104,7 @@ export default function LogModal({ onSave, onClose }) {
           <div
             style={{
               fontSize: 11,
-              color: "#6b7280",
+              color: t.textMuted,
               fontFamily: "monospace",
               textTransform: "uppercase",
               letterSpacing: "0.05em",
@@ -120,9 +122,9 @@ export default function LogModal({ onSave, onClose }) {
                   key={cat}
                   onClick={() => setCategory(cat)}
                   style={{
-                    background: selected ? `${color}22` : "#1e1a17",
-                    border: `1px solid ${selected ? color : "#2d2520"}`,
-                    color: selected ? color : "#6b7280",
+                    background: selected ? `${color}22` : t.bgCard,
+                    border: `1px solid ${selected ? color : t.border}`,
+                    color: selected ? color : t.textMuted,
                     padding: "6px 12px",
                     borderRadius: 99,
                     fontSize: 12,
@@ -143,7 +145,7 @@ export default function LogModal({ onSave, onClose }) {
           <div
             style={{
               fontSize: 11,
-              color: "#6b7280",
+              color: t.textMuted,
               fontFamily: "monospace",
               textTransform: "uppercase",
               letterSpacing: "0.05em",
@@ -158,13 +160,13 @@ export default function LogModal({ onSave, onClose }) {
                 key={e.label}
                 onClick={() => setEmotion(e)}
                 style={{
-                  background: emotion?.label === e.label ? "#f59e0b22" : "#1e1a17",
-                  border: `1px solid ${emotion?.label === e.label ? "#f59e0b" : "#2d2520"}`,
+                  background: emotion?.label === e.label ? `${t.accent}22` : t.bgCard,
+                  border: `1px solid ${emotion?.label === e.label ? t.accent : t.border}`,
                   borderRadius: 10,
                   padding: "8px 10px",
                   cursor: "pointer",
                   fontSize: 13,
-                  color: emotion?.label === e.label ? "#f5f0ea" : "#6b7280",
+                  color: emotion?.label === e.label ? t.text : t.textMuted,
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
@@ -185,7 +187,7 @@ export default function LogModal({ onSave, onClose }) {
             <div
               style={{
                 fontSize: 11,
-                color: "#6b7280",
+                color: t.textMuted,
                 fontFamily: "monospace",
                 textTransform: "uppercase",
                 letterSpacing: "0.05em",
@@ -193,7 +195,7 @@ export default function LogModal({ onSave, onClose }) {
             >
               how loud is this tab?
             </div>
-            <div style={{ fontSize: 11, color: "#f59e0b", fontFamily: "monospace" }}>
+            <div style={{ fontSize: 11, color: t.accent, fontFamily: "monospace" }}>
               {intensityLabels[intensity]}
             </div>
           </div>
@@ -203,7 +205,7 @@ export default function LogModal({ onSave, onClose }) {
             max={5}
             value={intensity}
             onChange={(e) => setIntensity(+e.target.value)}
-            style={{ width: "100%", accentColor: "#f59e0b" }}
+            style={{ width: "100%", accentColor: t.accent }}
           />
         </div>
 
@@ -211,7 +213,7 @@ export default function LogModal({ onSave, onClose }) {
           <div
             style={{
               fontSize: 11,
-              color: "#6b7280",
+              color: t.textMuted,
               fontFamily: "monospace",
               textTransform: "uppercase",
               letterSpacing: "0.05em",
@@ -228,10 +230,10 @@ export default function LogModal({ onSave, onClose }) {
                 style={{
                   flex: 1,
                   padding: "10px 6px",
-                  background: actionTaken === a.value ? `${a.color}22` : "#1e1a17",
-                  border: `1px solid ${actionTaken === a.value ? a.color : "#2d2520"}`,
+                  background: actionTaken === a.value ? `${a.color}22` : t.bgCard,
+                  border: `1px solid ${actionTaken === a.value ? a.color : t.border}`,
                   borderRadius: 10,
-                  color: actionTaken === a.value ? a.color : "#6b7280",
+                  color: actionTaken === a.value ? a.color : t.textMuted,
                   fontSize: 12,
                   fontFamily: "monospace",
                   cursor: "pointer",
@@ -261,10 +263,10 @@ export default function LogModal({ onSave, onClose }) {
           style={{
             width: "100%",
             padding: "14px",
-            background: canSave ? "#f59e0b" : "#2d2520",
+            background: canSave ? t.accent : t.bgButton,
             border: "none",
             borderRadius: 12,
-            color: canSave ? "#0a0800" : "#4b4540",
+            color: canSave ? t.accentText : t.textVeryMuted,
             fontSize: 15,
             fontWeight: 800,
             cursor: canSave ? "pointer" : "not-allowed",

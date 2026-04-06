@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.2] — 2026-04-06
+
+### Added
+- Dark / Light / System theme toggle in the header nav bar
+- `ThemeContext` providing a resolved `theme` token object to all components
+- `themes.js` with full warm color palettes for both dark (amber-black) and light (warm off-white) modes
+- Theme preference persisted to `localStorage` under `tmt-theme`
+- System mode listens to `prefers-color-scheme` changes in real time
+
 ## [0.0.1] — 2026-04-05
 
 ### Added
